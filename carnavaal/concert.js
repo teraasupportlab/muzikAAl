@@ -29,9 +29,11 @@ const order=('autocraat braaille religiaa aali advocaat ondernemaar magistraat j
 'aarno maartin baart saam aabraham maax haarrie saartje aadrie saarah aadje kaarel sjaak').split(' ');
 const bots=order.map((id,i)=>{let r=i/13|0,j=i%13-6,h=[148,158,172,192][r];return {id,i,r,x:960+j*(110+7*r)+(r%2?0:26),y:[465,605,747,910][r],h,img:new Image(),face:cast[id]}});
 const sheet=new Image(),bar=new Image(),bg=new Image(),get=(img,url)=>{img.src=url;return img.decode()};
+const footPadding=[4.58333,4.16667,3.75,5,4.16667,4.58333,5,2.13333,5.83333,6.25,4.58333,4.58333,7.5,4.58333,3.33333,5.41667,7.91667,5.83333,7.5,6.66667,4.58333,4.58333,5.41667,3.75,5.83333,5.41667,3.33333,5.83333,7.91667,5.83333,6.66667,7.5,2.91667,3.75,5.83333,5.41667,5.41667,7.91667,5.41667,8.33333,5.83333,4.375,7.5,1.66667,1.37143,4.58333,4.16667,4.16667,6.25,6.66667,4.16667,0.26667];
 Promise.all([get(bg,'assets/kroeg.webp'),get(bar,'assets/bar.webp'),get(sheet,'assets/stoet.webp'),...bots.map(b=>get(b.img,'assets/robots/'+b.id+'.webp'))]).then(()=>{for(const b of bots){
  const shadow=document.createElement('canvas');shadow.width=b.img.width;shadow.height=b.img.height;
- let c=shadow.getContext('2d');c.drawImage(b.img,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#020619';c.fillRect(0,0,shadow.width,shadow.height);b.shadow=shadow
+ let c=shadow.getContext('2d');c.drawImage(b.img,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#020619';c.fillRect(0,0,shadow.width,shadow.height);b.shadow=shadow;
+ b.pad=footPadding[b.i];
  }
  ready=true;el('notice').textContent='';el('play').disabled=false;requestAnimationFrame(frame)}).catch(e=>{el('notice').textContent='Controleer de map assets.';console.error(e)});
 const cues=[[0,''],[1.1,'haarrie'],[2.95,'*'],[4.85,'haarrie'],[8.65,''],[11.38,'haarrie'],[12.98,''],[23,'haarrie'],[38.85,'*'],[39.2,'haarrie'],[40.55,'*'],[40.97,'haarrie'],[42.62,''],[43.46,'haarrie'],[45.55,''],[46.45,'*'],[52.85,'haarrie'],[59,'*'],[77.55,'haarrie'],[80.56,'*'],[83.8,''],[90.66,'haarrie'],[95.3,'saartje'],[96.95,'haarrie'],[104.8,'*'],[105.14,'haarrie'],[106.34,'*'],[106.72,'saartje'],[108.7,'haarrie'],[110.7,''],[111.22,'*'],[118,'haarrie'],[124.35,'*'],[137.45,'maax'],[151.65,''],[153.2,'*'],[155.6,''],[156.38,'*'],[159.55,''],[171.6,'haarrie'],[177.94,'*'],[181.2,''],[181.85,'haarrie'],[184.55,''],[200.2,'*'],[205.47,'haarrie'],[210.6,'*'],[227.76,'haarrie'],[230.3,'*'],[233.6,''],[235.94,'haarrie'],[237,''],[238.4,'haarrie'],[240,''],[241,'haarrie'],[243.35,''],[245.9,'*'],[247.7,'']];
@@ -126,17 +128,14 @@ function scenery(image,scale,x,y,tilt){
  ctx.fillStyle='#10051c35';ctx.fillRect(0,0,1920,1080)
 }
 // One closed path in floor coordinates, sampled at equal distance.
-const path=[],R=367,L=1410;
+const path=[],R=320,L=650;
 function line(x,y,X,Y){const count=Math.ceil(Math.hypot(X-x,Y-y)/9);for(let i=0;i<count;i++)path.push([mix(x,X,i/count),mix(y,Y,i/count)])}
 function arc(x,y,start,angle){
  const count=Math.ceil(Math.abs(angle)*R/9);
  for(let i=0;i<count;i++){const a=start+angle*i/count;path.push([x+R*Math.cos(a),y+R*Math.sin(a)])}
 }
 const P=Math.PI;
-line(-L,0,L,0);arc(L,R,-P/2,P);line(L,2*R,-L,2*R);arc(-L,3*R,-P/2,-P);
-line(-L,4*R,L,4*R);arc(L,5*R,-P/2,P);line(L,6*R,-L-R,6*R);
-arc(-L-R,5*R,P/2,P/2);line(-L-2*R,5*R,-L-2*R,R);arc(-L-R,R,P,P/2);line(-L-R,0,-L,0);
-const gap=9*path.length/52;
+line(-L,0,L,0);arc(L,R,-P/2,P);line(L,2*R,-L,2*R);arc(-L,R,P/2,P);
 function point(d){let k=frac(d/(9*path.length))*path.length,i=Math.floor(k),a=path[i],b=path[(i+1)%path.length];return [mix(a[0],b[0],k-i),mix(a[1],b[1],k-i)]}
 const coat=['#cc2f37','#ff9e1d','#176e81','#3e73ad','#af64da','#d98b42','#b7cc41','#e25591'];
 function faceBody(b,accent,v){
@@ -172,6 +171,59 @@ function person(o,phase,down,sway,lead,group,v){
  }
  ctx.restore()
 }
+// Fixed positions on three sides of the dance floor.
+const guests=parade.slice(10).map((b,j)=>{
+ let x,y,h;
+ const side=j%2?1:-1,k=j>>1;
+ if(k<12){
+  const front=k>=6,i=k%6;
+  x=960+side*(64+i*123+(front?59:0)+10*Math.sin(j*3.7));
+  y=526+(front?93:0)+i*8+14*Math.sin(j*4.4);
+ }else{
+  const i=k-12;
+  x=960+side*130+side*[847,731,886,670,792,893,712,840,910][i];
+  y=[633,714,743,813,849,918,973,1031,1072][i]+9*side;
+ }
+ h=(y-100)*.421*(1+.05*Math.sin(7*j));
+ return {b,n:j+10,x,y,sc:1.44*h/730,guest:true}
+});
+function singer(o,t,active,down){
+ const {x,y,b,sc,n}=o,h=sc*730,sz=h/160,w=b.img.width/b.img.height*160;
+ const sample=voice[Math.max(0,Math.floor(t*25)-(n%3))]||0;
+ const amp=active?cl((sample/255-.12)*1.32)*(.76+.24*Math.cos(21*t+n)):0;
+ ctx.save();ctx.translate(x,y);ctx.scale(sz,sz);ctx.save();ctx.scale(1,.17);glow(0,0,74,'#110516ee');ctx.restore();
+ oval(0,-1,43,5,'#11041a99');
+ if(!reduced)ctx.transform(1,0,.029*Math.sin(tempo(t)*.5+n*.52),1-.014*Math.sin(tempo(t)+n)**2,0,0);
+ ctx.translate(0,-160+b.pad);
+ ctx.drawImage(b.img,-w/2,0,w,160);ctx.globalAlpha=.22;ctx.drawImage(b.shadow,-w/2,0,w,160);ctx.globalAlpha=1;
+ const mx=b.face[1]-80,my=b.face[2];
+ ctx.save();ctx.translate(mx*.56,my-31);ctx.rotate(-.07);ctx.drawImage(b.cap,-57,-60,352/3,80);ctx.restore();
+ if(amp>.12){
+  ctx.translate(mx,my);
+  ctx.rotate(-.08);
+  oval(0,0,6.6,3.8,'#0b1524');
+  oval(0,0,5.45,1.3+4*amp,'#9bfcff');
+  oval(0,0,3.85,.65+3.1*amp,'#06203c');
+ }
+ ctx.restore()
+}
+const clamp=(v,l,r)=>Math.max(l,Math.min(r,v));
+let orderNow=[];
+function view(t,mode,elapsed,move){
+ const chosen=focusBot?orderNow.find(o=>o.b===focusBot):null;
+ const head=orderNow.find(o=>o.n===0);
+ let z=1,cx=960,cy=540;
+ if(chosen){
+  z=chosen.guest?1.75:1.31;cx=chosen.x;cy=chosen.y-340*chosen.sc;
+ }else if(mode===1){
+  z=1.14+.055*Math.sin(elapsed*.95);cx=960+.47*(head.x-960);cy=605+move*10
+ }else if(mode===2){
+  z=1.09+.055*Math.sin(elapsed*.94);cx=960+move*188;cy=560+20*Math.cos(elapsed*1.41)
+ }else if(auto&&!reduced){z=1.04+.03*move;cx+=move*35}
+ cx=clamp(cx,960/z,1920-960/z);cy=clamp(cy,540/z,1080-540/z);
+ return [z,960-z*cx,540-z*cy]
+}
+
 let targets=[];
 function hit(e){
  const rect=stage.getBoundingClientRect(),x=(e.clientX-rect.left)*1920/rect.width,y=(e.clientY-rect.top)*1080/rect.height;
@@ -184,62 +236,40 @@ function render(t){
  const [s,id]=cues.findLast(c=>c[0]<=t),lead=find(id),group=id==='*',k=Math.floor(t*25),voiceLevel=cl(((voice[k]||0)/255-.09)*1.3);
  const down=smooth((t-150.3)/1.16)*(1-smooth((t-155.75)/.8));
  const phase=(tempo(t)-Math.max(0,tempo(Math.min(t,156.4))-tempo(151.6)))/tau;
- const distance=phase*147+2030;
+ const distance=phase*151+1340;
  let slide=0;for(let [tm,sign] of [[177.9,-1],[178.7,2],[179.49,-2],[180.27,2],[181.09,-1]])slide+=sign*smooth((t-tm)/.31);
  const overview=!auto||reduced;
  const shots=[[0,0],[1,1],[12.9,0],[23,1],[37,0],[43.2,1],[46.5,0],[53,1],[59,0],[68,2],[77.55,0],[90.5,1],[103.2,0],[108,1],[111.3,0],[118,2],[124.6,0],[137.3,1],[149.8,0],[156.44,2],[160.3,0],[163.7,1],[168.3,2],[171.55,1],[174.9,0],[177.88,1],[181.62,1],[184.63,2],[191,0],[195.6,1],[200.1,0],[205.43,1],[210.6,2],[218,0],[224,1],[230.2,0],[235.7,1],[245.8,2],[251,1],[255.2,0]];
  const [at,mode]=shots.findLast(c=>c[0]<=t);
- const side=focusBot?1:overview?0:mode,elapsed=t-at;
+ const side=overview?0:mode,elapsed=t-at;
  const move=overview?0:Math.sin(.79*t),roll=overview?0:.013*Math.sin(.96*t);
  const inBreak=t>151.65&&t<156.46;
- const orderByDepth=[];
+ const orderByDepth=guests.slice();
  ctx.resetTransform();
- if(side===1){
-  const front=focusBot?parade.indexOf(focusBot):0;
-  const zoom=overview?1.26:1.38+.14*Math.sin(elapsed*.8+.1);
-  scenery(bar,zoom,(zoom-1)*832*Math.cos(elapsed*.79),-35,roll);
-  const center=focusBot?965:1470-212*Math.cos(elapsed*.93),scale=(focusBot?.94:.78+.13*Math.sin(elapsed*.93));
-  const progress=front;
-  // Distant stretch of the same line returning along the counter.
-  for(let n=13;n<40;n++){
-   if(Math.abs(n-front)<9)continue;
-   const sc=.307+.022*move;
-   const x=960+(n-26)*gap*sc-((phase*147*sc)% (gap*sc*26))+1150;
-   const X=((x+440)%(gap*sc*26)+gap*sc*26)%(gap*sc*26)-440;
-   if(X<-150||X>2070)continue;
-   orderByDepth.push({b:parade[n],n,x:X,y:587+12*move,dir:-1,sc,along:1});
-  }
-  for(let n=0;n<52;n++){
-   const off=n-progress,step=off*gap;
-   const sc=scale/(1+Math.max(0,off)*.024);
-   const x=center+slide*137-step*sc,y=879-10*off+move*27;
-   if(x<-330||x>2250)continue;
-   orderByDepth.push({b:parade[n],n,x,y,dir:1,sc,along:1})
-  }
- }else{
-  const a=side===2?.37*Math.sin(elapsed*.84):move*.068,C=Math.cos(a),S=Math.sin(a);
-  const zoom=side===2?1.18+.16*Math.sin(elapsed*.97):overview?1:1.01+.045*move;
-  const head=point(distance),pan=side===2?head[0]*.37:move*67;
-  const backZoom=side===2?1.35:1.105;
-  scenery(bg,backZoom,-pan*.29-50*S,-14,roll);
-  for(let n=0;n<52;n++){
-   const d=distance-n*gap,[X,Z]=point(d),[A,B]=point(d+65),[U,V]=point(d-65);
-   const z=(Z-1101)*C+(X+R*.5)*S;
-   const sc=zoom*.335/(1+z*.000166);
-   const x=960+((X+R*.5)*C-(Z-1101)*S-pan+slide*192)*sc;
-   const y=660-z*.53*sc+zoom*27;
-   const dx=((A-U)*C-(B-V)*S)/130;
-   orderByDepth.push({b:parade[n],n,x,y,dir:dx>=0?1:-1,sc,along:Math.abs(dx)})
-  }
+ for(let n=0;n<10;n++){
+  const d=distance-n*349,[X,Z]=point(d),[A,B]=point(d+63),[U,V]=point(d-63);
+  const sc=1.44*(.544-.000115*Z);
+  const x=960+(X+slide*137)*sc,y=975-Z*.356;
+  const dx=(A-U)/126;
+  orderByDepth.push({b:parade[n],n,x,y,dir:dx>=0?1:-1,sc,along:Math.abs(dx)})
  }
- targets=orderByDepth.sort((a,b)=>a.y-b.y);
- for(const o of targets){
+ orderNow=orderByDepth.sort((a,b)=>a.y-b.y);
+ const [zoom,tx,ty]=view(t,side,elapsed,move);
+ targets=orderNow.map(o=>({...o,x:o.x*zoom+tx,y:o.y*zoom+ty,sc:o.sc*zoom}));
+ ctx.setTransform(zoom,0,0,zoom,tx,ty);
+ const room=side===1?bar:bg;
+ const cut=.69;
+ ctx.drawImage(room,0,0,room.width,room.height*cut,-9.12,-183,1938.24,1090.08*cut);
+ ctx.drawImage(room,0,room.height*cut,room.width,room.height*(1-cut),-9.12,568,1938.24,513);
+ ctx.fillStyle='rgba(16,3,14,'+(.24+.53*down)+')';ctx.fillRect(0,0,1920,1080);
+ for(const o of orderNow){
   const {x,y,sc,b}=o;
+  if(o.guest){singer(o,t,!!id&&!inBreak,down);continue}
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc*.18);
   glow(0,0,268,'#0e0611ff');oval(0,0,164,76,'#10090c99');
-  if(b===lead)glow(0,0,296,'#ffd37aaa');ctx.restore()
+  if(b===lead)glow(0,0,296,'#ffd37aaa');ctx.restore();
+  person(o,phase,down,.093*slide,lead,group,voiceLevel)
  }
- for(const o of targets)person(o,phase,down,.093*slide,lead,group,voiceLevel);
  ctx.resetTransform();
  for(const start of [12.87,46.55,71.5,111.22,156.5,159.55,171.6,200.3,222.05,245.9,252.5])burst(t,start,start===156.5||start===245.9?294:135);
  if(t>177.94&&t<181.1)lettering(slide<0?'◀  LINKS':'RECHTS  ▶',960,112,83,gold);
