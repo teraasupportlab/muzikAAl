@@ -18,7 +18,7 @@ h1{font-size:clamp(24px,3.8vw,32px);line-height:1.1;letter-spacing:-.03em;margin
 header p{margin:0;color:#c7d1e2;font-size:15px;line-height:1.4}
 .terug{color:#fff;font-size:14px;text-decoration:none;white-space:nowrap;padding:10px 12px;border:1px solid #ffffff40;border-radius:10px}
 .terug:hover{border-color:#ff7c35}
-.shows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;flex:1}
+.shows{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;flex:1}
 .show{display:flex;flex-direction:column;overflow:hidden;color:#fff;text-decoration:none;background:#101827;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:15px;transition:transform .2s,border-color .2s}
 .show:hover{transform:translateY(-3px);border-color:var(--accent)}
 .show img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
@@ -33,13 +33,14 @@ footer{margin-top:15px;color:#aab6c9;font-size:12px;line-height:1.4}
 @media(max-width:780px){main{min-height:100svh;padding:16px;border-radius:0}header{gap:12px;margin-bottom:16px}header img{width:80px}.shows{grid-template-columns:repeat(2,minmax(0,1fr))}.show img{aspect-ratio:16/9}.tekst{padding:12px}h2{font-size:18px}}
 @media(max-width:410px){header{flex-wrap:wrap;justify-content:space-between}header div{order:3;flex-basis:100%}.shows{gap:10px}.tekst{padding:9px}.tekst p:not(.plek){font-size:12px}h2{font-size:17px}.plek{font-size:11px}.knop{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.show{transition:none}.show:hover{transform:none}}
+@media(min-width:781px){.shows{gap:10px}.tekst{padding:12px 10px}.plek{font-size:11px}.tekst p:not(.plek){font-size:13px}.knop{font-size:12px}h2{font-size:18px}}
 </style>
 </head>
 <body>
 <main>
 <header>
   <img src="assets/logo.png" alt="Ter AA">
-  <div><h1>The AA-Team in concert</h1><p>Drie bandconcerten en een koorconcert. Zet je geluid aan.</p></div>
+  <div><h1>The AA-Team in concert</h1><p>Kies uit vijf optredens. Zet je geluid aan.</p></div>
   <a class="terug" href="https://teraasupportlab.github.io/1/">← Startpagina</a>
 </header>
 <nav class="shows" aria-label="Kies een concert">
@@ -71,8 +72,16 @@ footer{margin-top:15px;color:#aab6c9;font-size:12px;line-height:1.4}
     <img src="assets/koor.webp" alt="De 52 robots van het Ter AA Robotkoor op vier podiumtrappen">
     <span class="tekst"><p class="plek">Optreden 4: robotkoor</p>
       <h2>Voor Jou</h2>
-      <p>52 robots, één koor. Meer dan nullen en enen. Duurt 5:58.</p>
+      <p>52 robots, één koor. Een lied voor onze studenten. Duurt 4:37.</p>
       <b class="knop">Bekijk het koorconcert</b>
+    </span>
+  </a>
+  <a class="show" style="--accent:#ffcf34" href="carnavaal/index.html">
+    <img src="assets/carnavaal.webp" alt="hAArrie, Prins mAAx en sAArtje in de feesttent">
+    <span class="tekst"><p class="plek">Optreden 5 · CarnavAAl</p>
+      <h2>Storing in m’n kop</h2>
+      <p>Sluit aan bij hAArrie en de Draadkwijters in de polonaise. Duurt 4:21.</p>
+      <b class="knop">Naar de feesttent</b>
     </span>
   </a>
 </nav>
