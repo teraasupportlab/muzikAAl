@@ -19,11 +19,13 @@ input{cursor:pointer;accent-color:#ffd28a;margin:0;width:8cqw;height:1.4cqw}#see
 #menu button{width:100%;justify-content:space-between;font-size:1.3cqw}#menu span{color:#edc588}
 .hide #lyrics{bottom:1.75cqw}.hide footer{opacity:0;pointer-events:none}.hide{cursor:none}
 @media(max-width:700px){#volume{display:none}nav{font-size:1.5cqw;gap:1.3cqw}svg{width:2.6cqw;height:2.6cqw}button{min-width:4cqw}#play{min-width:3.45cqw}#lyrics{font-size:2.25cqw}}
+#message{position:absolute;inset:4cqw 0 auto;opacity:0;text-align:center;pointer-events:none;color:#ffdc94;font:italic 4.65cqw/1.03 Georgia,serif;text-shadow:0 0 2cqw #ffa64163}
+#message span{display:block;font:normal 2.85cqw Georgia,serif;letter-spacing:.07cqw;margin-top:.7cqw;color:#ffebbe}
 </style>
 <main id="box"><canvas width="1920" height="1080" aria-label="52 robots op vier podiumtrappen. Kies een robot voor een close-up."></canvas>
-<header><small>TER AA ROBOTKOOR</small><h1>Voor Jou</h1></header>
+<header><small>TER AA ROBOTKOOR</small><h1>Voor Jou</h1></header><div id="message">Geloof in jezelf.<span>Wij doen het al.</span></div>
 <div id="label"></div><div id="lyrics"></div><div id="notice">Het koor komt op…</div>
-<footer><input type="range" id="seek" min="0" max="357.62" value="0" step=".01" aria-label="Afspeelpositie">
-<nav><button id="play" disabled></button><button id="restart"></button><span id="clock">0:00 / 5:58</span><button id="chapter"></button><button id="cam"></button><button id="cc"></button><button id="sound"></button><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value="1"><button id="full"></button></nav>
+<footer><input type="range" id="seek" min="0" max="277.46" value="0" step=".01" aria-label="Afspeelpositie">
+<nav><button id="play" disabled></button><button id="restart"></button><span id="clock">0:00 / 4:37</span><button id="chapter"></button><button id="cam"></button><button id="cc"></button><button id="sound"></button><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value="1"><button id="full"></button></nav>
 <div id="menu" hidden></div></footer></main>
-<script>const music=[]</script><script src="assets/audio0.js"></script><script src="assets/audio1.js"></script><script src="assets/audio2.js"></script><script src="data.js"></script><script src="concert.js"></script></html>
+<script>const music=[]</script><script src="assets/audio0.js?v=student1"></script><script src="assets/audio1.js?v=student1"></script><script src="assets/audio2.js?v=student1"></script><script src="data.js?v=student1"></script><script src="concert.js?v=student1"></script></html>
